@@ -1,3 +1,4 @@
+
 export enum LoanStatus {
   PENDING = 'PENDING',
   ACTIVE = 'ACTIVE',
@@ -18,6 +19,8 @@ export interface User {
   email: string;
   role: 'ADMIN' | 'CLIENT';
   avatarUrl?: string;
+  marketingPoints: number;
+  officerId?: string; // ID of the Admin managing this user
 }
 
 export interface Loan {
@@ -28,6 +31,7 @@ export interface Loan {
   interestRate: number; // Percentage
   durationMonths: number;
   startDate: string;
+  dueDate: string;
   status: LoanStatus;
   paidAmount: number;
 }

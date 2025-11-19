@@ -1,11 +1,13 @@
+
 import { Loan, LoanStatus, Transaction, TransactionType, User } from '../types';
 
 // Initial Mock Data
 const MOCK_USERS: User[] = [
-  { id: 'u1', name: 'Alice Johnson', email: 'alice@example.com', role: 'CLIENT' },
-  { id: 'u2', name: 'Bob Smith', email: 'bob@example.com', role: 'CLIENT' },
-  { id: 'u3', name: 'Charlie Brown', email: 'charlie@example.com', role: 'CLIENT' },
-  { id: 'admin1', name: 'Admin User', email: 'admin@microfin.com', role: 'ADMIN' },
+  { id: 'admin1', name: 'Admin User', email: 'admin@microfin.com', role: 'ADMIN', marketingPoints: 1000 },
+  { id: 'admin2', name: 'Sarah Officer', email: 'sarah@microfin.com', role: 'ADMIN', marketingPoints: 800 },
+  { id: 'u1', name: 'Alice Johnson', email: 'alice@example.com', role: 'CLIENT', marketingPoints: 150, officerId: 'admin1' },
+  { id: 'u2', name: 'Bob Smith', email: 'bob@example.com', role: 'CLIENT', marketingPoints: 300, officerId: 'admin1' },
+  { id: 'u3', name: 'Charlie Brown', email: 'charlie@example.com', role: 'CLIENT', marketingPoints: 50, officerId: 'admin2' },
 ];
 
 const MOCK_LOANS: Loan[] = [
@@ -17,6 +19,7 @@ const MOCK_LOANS: Loan[] = [
     interestRate: 5,
     durationMonths: 12,
     startDate: '2023-01-15',
+    dueDate: '2024-01-15',
     status: LoanStatus.ACTIVE,
     paidAmount: 1200,
   },
@@ -28,6 +31,7 @@ const MOCK_LOANS: Loan[] = [
     interestRate: 8,
     durationMonths: 6,
     startDate: '2023-03-10',
+    dueDate: '2023-09-10',
     status: LoanStatus.PAID,
     paidAmount: 2160, // Principal + Interest
   },
@@ -39,6 +43,7 @@ const MOCK_LOANS: Loan[] = [
     interestRate: 4,
     durationMonths: 24,
     startDate: '2023-05-20',
+    dueDate: '2025-05-20',
     status: LoanStatus.PENDING,
     paidAmount: 0,
   },
@@ -97,5 +102,25 @@ export const DataService = {
          loans[idx].status = status;
          localStorage.setItem(KEYS.LOANS, JSON.stringify(loans));
      }
+  },
+
+  updateLoan: (updatedLoan: Loan) => {
+    const loans = DataService.getLoans();
+    const idx = loans.findIndex(l => l.id === updatedLoan.id);
+    if(idx !== -1) {
+        loans[idx] = updatedLoan;
+        localStorage.setItem(KEYS.LOANS, JSON.stringify(loans));
+    }
+  },
+
+  updateUserPoints: (userId: string, pointsDelta: number) => {
+    const users = DataService.getUsers();
+    const idx = users.findIndex(u => u.id === userId);
+    if (idx !== -1) {
+        users[idx].marketingPoints = Math.max(0, (users[idx].marketingPoints || 0) + pointsDelta);
+        localStorage.setItem(KEYS.USERS, JSON.stringify(users));
+        return users[idx];
+    }
+    return null;
   }
 };
